@@ -23,9 +23,8 @@ export function CinematicHero({ onWatchShowcase }: CinematicHeroProps) {
     offset: ['start start', 'end end'],
   });
 
-  // Hero image: starts softly faded to match the dark canvas, zooms out smoothly on scroll
+  // Hero image: anchored to center top so zooming out never creates a gap below the navbar
   const imageScale = useTransform(scrollYProgress, [0, 0.85], [1.14, 1]);
-  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '4%']);
   const imageOpacity = useTransform(scrollYProgress, [0, 0.3, 1], [0.46, 0.58, 0.42]);
   const scrimOpacity = useTransform(scrollYProgress, [0, 0.3], [0.65, 1]);
 
@@ -57,12 +56,16 @@ export function CinematicHero({ onWatchShowcase }: CinematicHeroProps) {
             : 'sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden hero-blue-beam pt-16'
         }
       >
-        {/* Existing hero photograph positioned cleanly below the h-16 navbar */}
+        {/* Existing hero photograph anchored to top-16 (flush below navbar) so no gap appears on zoom-out */}
         <motion.div
           style={
             shouldReduceMotion
               ? { opacity: 0.55 }
-              : { scale: imageScale, y: imageY, opacity: imageOpacity }
+              : {
+                  scale: imageScale,
+                  opacity: imageOpacity,
+                  transformOrigin: 'center top',
+                }
           }
           className="pointer-events-none absolute inset-x-0 top-16 bottom-0 will-change-transform"
         >
@@ -78,7 +81,7 @@ export function CinematicHero({ onWatchShowcase }: CinematicHeroProps) {
         {/* Atmospheric vignette */}
         <motion.div
           style={shouldReduceMotion ? { opacity: 1 } : { opacity: scrimOpacity }}
-          className="pointer-events-none absolute inset-x-0 top-16 bottom-0 bg-gradient-to-b from-[#020409]/75 via-[#020409]/45 to-[#020409]/95"
+          className="pointer-events-none absolute inset-x-0 top-16 bottom-0 bg-gradient-to-b from-[#040b1d]/45 via-[#020409]/35 to-[#020409]/85"
         />
         <div className="pointer-events-none absolute inset-x-0 top-16 bottom-0 ambient-grid opacity-25" />
 

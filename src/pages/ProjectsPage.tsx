@@ -129,7 +129,7 @@ export function ProjectsPage() {
                 }
                 className="will-change-transform"
               >
-                <h1 className="font-display mx-auto text-[clamp(2.85rem,10.5vw,8.75rem)] leading-[1.02] font-bold tracking-[-0.03em] text-[#f8fafc]">
+                <h1 className="font-display mx-auto text-[clamp(2.85rem,10.5vw,8.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-[#f8fafc]">
                   Our <span className="typo-gradient-accent">Projects</span>
                 </h1>
               </motion.div>
@@ -137,7 +137,7 @@ export function ProjectsPage() {
 
             <motion.p
               style={shouldReduceMotion ? undefined : { opacity: subtitleOpacity, y: subtitleY }}
-              className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base will-change-transform"
+              className="typo-body mx-auto mt-5 max-w-[65ch] text-slate-400 will-change-transform"
             >
               Fixed-wing UAVs, hybrid terrestrial-aerial platforms, precision agriculture drones,
               and handcrafted VTOL aircraft built at NMAMIT.

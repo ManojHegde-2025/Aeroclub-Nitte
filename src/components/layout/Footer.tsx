@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { Reveal } from '../ui/MotionPrimitives';
 import { siteConfig } from '../../data/siteConfig';
 
 export function Footer() {
@@ -13,7 +14,7 @@ export function Footer() {
         {/* Top CTA & Multi-column Links */}
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left CTA Block */}
-          <div className="lg:col-span-5">
+          <Reveal className="lg:col-span-5">
             <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#f8fafc] sm:text-3xl">
               Build, Fly &amp; Innovate With{' '}
               <span className="typo-gradient-accent">{siteConfig.name}</span>
@@ -38,10 +39,10 @@ export function Footer() {
                 <span>Contact Us</span>
               </Link>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right Link Columns */}
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-7">
+          <Reveal delay={0.12} className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-7">
             <div>
               <h3 className="font-mono text-[11px] font-medium tracking-widest text-zinc-500 uppercase">
                 Pages
@@ -115,14 +116,14 @@ export function Footer() {
                 ))}
               </ul>
             </div>
-          </div>
+          </Reveal>
         </div>
 
-        {/* Sub-footer copyright */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 font-mono text-xs text-zinc-500 sm:flex-row">
+        {/* Sub-footer copyright (pr-14 on sm+ keeps institution name clear of fixed scroll-to-top button) */}
+        <Reveal delay={0.2} className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 font-mono text-xs text-zinc-500 sm:flex-row sm:pr-14">
           <p>{siteConfig.copyright}</p>
           <p>{siteConfig.institution}</p>
-        </div>
+        </Reveal>
       </div>
     </footer>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   X,
@@ -10,7 +10,7 @@ import {
   Linkedin,
   Trophy,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { homeData } from '../data/home';
 import { teamPageData } from '../data/team';
 import { achievementsPageData } from '../data/achievements';
@@ -18,12 +18,10 @@ import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 import { CinematicHero } from '../components/home/CinematicHero';
 import {
   Reveal,
-  MaskedReveal,
+  WordReveal,
   ProgressiveText,
   SlideReveal,
   AnimatedCounter,
-  StaggerGrid,
-  StaggerItem,
   APPLE_EASE,
 } from '../components/ui/MotionPrimitives';
 
@@ -63,6 +61,8 @@ export function HomePage() {
   const [teamOffset, setTeamOffset] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(2);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const [galleryPaused, setGalleryPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const activeActivity = homeData.whatWeDo.items[activeActivityIndex];
   const secondaryActivity =
@@ -78,6 +78,14 @@ export function HomePage() {
   const totalSlides = homeData.gallery.items.length;
   const currentSlide = homeData.gallery.items[galleryIndex];
 
+  useEffect(() => {
+    if (prefersReducedMotion || galleryPaused) return;
+    const timer = window.setInterval(() => {
+      setGalleryIndex((i) => (i + 1) % totalSlides);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, galleryPaused, totalSlides]);
+
   return (
     <>
       {/* 1. HERO SECTION */}
@@ -88,14 +96,12 @@ export function HomePage() {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <span className="typo-eyebrow">About AeroClub</span>
-            <MaskedReveal delay={0.05}>
-              <h2 className="typo-section-display mt-3 text-white">
-                A Connected Community Pushing the Limits of Aviation
-              </h2>
-            </MaskedReveal>
+            <h2 className="typo-section-display mt-3 text-white">
+              <WordReveal text="A Connected Community Pushing the Limits of Aviation" />
+            </h2>
             <ProgressiveText
               text={homeData.about.description}
-              className="mt-5 text-sm leading-relaxed sm:text-base"
+              className="typo-body mt-5 max-w-[65ch]"
             />
 
             <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 border-t border-white/[0.07] pt-8 sm:grid-cols-4">
@@ -119,8 +125,8 @@ export function HomePage() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mx-auto max-w-2xl text-center">
             <span className="typo-eyebrow">Our Purpose</span>
-            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Guided by a Clear Mission and a Long-Term Vision for Flight
+            <h2 className="typo-section-display mt-3 text-white">
+              <WordReveal text="Guided by a Clear Mission and a Long-Term Vision for Flight" />
             </h2>
           </Reveal>
 
@@ -130,8 +136,8 @@ export function HomePage() {
 
               <div className="relative grid items-center gap-10 lg:grid-cols-11">
                 <div className="lg:col-span-4">
-                  <h3 className="font-display text-lg font-bold text-white">Mission</h3>
-                  <p className="mt-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  <h3 className="typo-supporting-heading text-white">Mission</h3>
+                  <p className="typo-body mt-3 text-zinc-400">
                     {homeData.about.mission}
                   </p>
                 </div>
@@ -147,8 +153,8 @@ export function HomePage() {
                 </div>
 
                 <div className="lg:col-span-4 lg:text-right">
-                  <h3 className="font-display text-lg font-bold text-white">Vision</h3>
-                  <p className="mt-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  <h3 className="typo-supporting-heading text-white">Vision</h3>
+                  <p className="typo-body mt-3 text-zinc-400">
                     {homeData.about.vision}
                   </p>
                 </div>
@@ -164,10 +170,10 @@ export function HomePage() {
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
             <SlideReveal direction="left" className="lg:col-span-5">
               <span className="typo-eyebrow">Capabilities</span>
-              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h2 className="typo-section-display mt-3 text-white">
                 {homeData.whatWeDo.title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              <p className="typo-body mt-3 max-w-[55ch] text-zinc-400">
                 {homeData.whatWeDo.subtitle}
               </p>
 
@@ -235,7 +241,7 @@ export function HomePage() {
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <div>
-                        <h3 className="font-display text-base font-bold text-white transition-colors duration-200 group-hover:text-blue-400">
+                        <h3 className="font-display text-base font-medium text-white transition-colors duration-200 group-hover:text-blue-400">
                           {item.title}
                         </h3>
                         <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
@@ -259,10 +265,10 @@ export function HomePage() {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <SlideReveal direction="left" className="lg:col-span-4">
               <span className="typo-eyebrow">Our Team</span>
-              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h2 className="typo-section-display mt-3 text-white">
                 Meet the People Behind AeroClub
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              <p className="typo-body mt-3 text-zinc-400">
                 {teamPageData.quote}
               </p>
 
@@ -311,7 +317,7 @@ export function HomePage() {
                   />
                   <div className="flex items-end justify-between gap-2 p-4">
                     <div>
-                      <h3 className="font-display text-sm font-bold text-white transition-colors duration-200 group-hover:text-blue-400">
+                      <h3 className="font-display text-sm font-medium text-white transition-colors duration-200 group-hover:text-blue-400">
                         {member.name}
                       </h3>
                       <p className="mt-0.5 text-[11px] text-zinc-400">
@@ -338,20 +344,43 @@ export function HomePage() {
       {/* 6. MINIMALIST NUMBERED CARDS — Featured Achievements */}
       <section className="relative py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="mx-auto max-w-2xl text-center">
+          <Reveal className="mx-auto max-w-3xl text-center">
             <span className="typo-eyebrow">Milestones</span>
-            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="typo-section-display mt-3 text-white">
               The Achievements That Define Our Flight
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+            <p className="typo-body mx-auto mt-3 max-w-[60ch] text-zinc-400">
               Consistent podium finishes across SAE DDC, SAE ADDC, Boeing IIT National
               Aeromodelling, and Bharat Mobility Expo.
             </p>
           </Reveal>
 
-          <StaggerGrid className="mt-12 grid gap-6 md:grid-cols-3">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 'some' }}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.2,
+                },
+              },
+            }}
+            className="mt-12 grid gap-6 md:grid-cols-3"
+          >
             {featuredAchievements.map((item, idx) => (
-              <StaggerItem key={item.id}>
+              <motion.div
+                key={item.id}
+                variants={{
+                  hidden: { opacity: 0, y: 28 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.6, ease: APPLE_EASE },
+                  },
+                }}
+              >
                 <article className="aivera-card group flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7">
                   <div>
                     <div className="flex items-center justify-between">
@@ -366,7 +395,7 @@ export function HomePage() {
                       )}
                     </div>
 
-                    <h3 className="font-display mt-6 text-lg font-bold text-white transition-colors duration-200 group-hover:text-blue-400">
+                    <h3 className="font-display mt-6 text-lg font-medium text-white transition-colors duration-200 group-hover:text-blue-400">
                       {item.title}
                     </h3>
                     <p className="mt-2.5 line-clamp-4 text-xs leading-relaxed text-zinc-400 sm:text-sm">
@@ -384,14 +413,14 @@ export function HomePage() {
                     </Link>
                   </div>
                 </article>
-              </StaggerItem>
+              </motion.div>
             ))}
-          </StaggerGrid>
+          </motion.div>
         </div>
       </section>
 
-      {/* 7. SPONSORS & 21-SLIDE GALLERY */}
-      <section id="gallery" className="border-t border-white/[0.06] py-24 sm:py-28">
+      {/* 7. SPONSORS */}
+      <section id="sponsors" className="border-t border-white/[0.06] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="text-center">
             <span className="typo-eyebrow">{homeData.sponsors.title}</span>
@@ -424,40 +453,28 @@ export function HomePage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="mt-24">
-            <Reveal className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <div className="max-w-xl">
-                <span className="typo-eyebrow">Flight Archive</span>
-                <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  {homeData.gallery.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  {homeData.gallery.subtitle}
-                </p>
-              </div>
+      {/* 8. 21-SLIDE GALLERY */}
+      <section id="gallery" className="relative border-t border-white/[0.06] py-24 sm:py-28">
+        <div
+          className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+          onMouseEnter={() => setGalleryPaused(true)}
+          onMouseLeave={() => setGalleryPaused(false)}
+          onFocusCapture={() => setGalleryPaused(true)}
+          onBlurCapture={() => setGalleryPaused(false)}
+        >
+            <Reveal className="mx-auto max-w-2xl text-center">
+              <span className="typo-eyebrow">Flight Archive</span>
+              <h2 className="typo-section-display mt-2 text-white">
+                {homeData.gallery.title}
+              </h2>
+              <p className="typo-body mx-auto mt-2 max-w-[60ch] text-zinc-400">
+                {homeData.gallery.subtitle}
+              </p>
 
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-zinc-500">
-                  {String(galleryIndex + 1).padStart(2, '0')} / {totalSlides}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setGalleryIndex((i) => (i - 1 + totalSlides) % totalSlides)}
-                  aria-label="Previous gallery slide"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-blue-500/40 hover:text-white"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGalleryIndex((i) => (i + 1) % totalSlides)}
-                  aria-label="Next gallery slide"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-blue-500/40 hover:text-white"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+              
             </Reveal>
 
             <div className="mt-8 aivera-card group overflow-hidden rounded-2xl p-2">
@@ -495,37 +512,82 @@ export function HomePage() {
                 />
               ))}
             </div>
+
+            <div className="mt-6 flex items-center justify-center gap-3">
+                <span className="font-mono text-xs text-zinc-500">
+                  {String(galleryIndex + 1).padStart(2, '0')} / {totalSlides}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setGalleryIndex((i) => (i - 1 + totalSlides) % totalSlides)}
+                  aria-label="Previous gallery slide"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-blue-500/40 hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGalleryIndex((i) => (i + 1) % totalSlides)}
+                  aria-label="Next gallery slide"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-blue-500/40 hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
           </div>
-        </div>
       </section>
 
-      {/* 8. FAQ / VERIFIED CLUB POLICIES ACCORDION */}
+      {/* 9. FAQ / VERIFIED CLUB POLICIES ACCORDION */}
       <section className="relative border-t border-white/[0.06] py-24 sm:py-32">
         <div className="pointer-events-none absolute inset-0 section-blue-aura" />
 
         <div className="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Reveal className="text-center">
             <span className="typo-eyebrow">FAQ &amp; Policies</span>
-            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="typo-section-display mt-3 text-white">
               Frequently Asked Questions
             </h2>
-            <p className="mt-3 text-sm text-zinc-400">
+            <p className="typo-body mx-auto mt-3 max-w-[60ch] text-zinc-400">
               Verified membership, workshop kit, and policy details from AeroClub Nitte.
             </p>
           </Reveal>
 
-          <div className="mt-12 space-y-3">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 'some' }}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.14,
+                },
+              },
+            }}
+            className="mt-12 space-y-3"
+          >
             {verifiedPolicyFaqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div key={faq.question} className="aivera-card overflow-hidden rounded-xl">
+                <motion.div
+                  key={faq.question}
+                  variants={{
+                    hidden: { opacity: 0, y: 22 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.55, ease: APPLE_EASE },
+                    },
+                  }}
+                  className="aivera-card overflow-hidden rounded-xl"
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
                   >
-                    <span className="font-display text-sm font-semibold text-white">
+                    <span className="font-display text-sm font-medium text-white">
                       {faq.question}
                     </span>
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-zinc-400">
@@ -548,10 +610,10 @@ export function HomePage() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 

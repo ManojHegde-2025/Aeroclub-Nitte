@@ -54,6 +54,63 @@ export function MaskedReveal({ children, className = '', delay = 0 }: RevealProp
 }
 
 /**
+ * Word-by-word masked editorial headline reveal with subtle upward glide.
+ */
+export function WordReveal({
+  text,
+  className = '',
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+  const words = text.split(/\s+/);
+
+  if (prefersReduced) {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <motion.span
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 'some' }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.045,
+            delayChildren: delay,
+          },
+        },
+      }}
+      className={className}
+    >
+      {words.map((word, idx) => (
+        <span key={idx} className="inline-block overflow-hidden align-bottom">
+          <motion.span
+            variants={{
+              hidden: { opacity: 0, y: '36%' },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: { duration: 0.55, ease: APPLE_EASE },
+              },
+            }}
+            className="inline-block"
+          >
+            {word}
+            {idx < words.length - 1 ? '\u00A0' : ''}
+          </motion.span>
+        </span>
+      ))}
+    </motion.span>
+  );
+}
+
+/**
  * Cinematic clip-path + subtle scale reveal for featured photography.
  */
 export function ImageClipReveal({ children, className = '', delay = 0 }: RevealProps) {
@@ -85,9 +142,10 @@ function ProgressiveSegment({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.32, 1]);
+  const opacity = useTransform(progress, range, [0.38, 1]);
+  const color = useTransform(progress, range, ['#94a3b8', '#f8fafc']);
   return (
-    <motion.span style={{ opacity }} className="text-[#f8fafc] transition-none">
+    <motion.span style={{ opacity, color }} className="transition-none">
       {text}{' '}
     </motion.span>
   );
