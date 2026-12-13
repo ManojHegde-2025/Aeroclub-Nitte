@@ -2,7 +2,7 @@
 
 > *"If it's about the skies, then it's about us."*
 
-The official website for **AeroClub Nitte**, the aeromodelling, UAV, and drone innovation club of **NMAM Institute of Technology, Nitte**. Built with React, TypeScript, Vite, Tailwind CSS v4, and Framer Motion.
+- **Live Application:** https://aeroclub-nitte.vercel.app
 
 ---
 
