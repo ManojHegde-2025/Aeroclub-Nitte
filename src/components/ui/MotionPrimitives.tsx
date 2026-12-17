@@ -89,7 +89,7 @@ export function WordReveal({
       className={className}
     >
       {words.map((word, idx) => (
-        <span key={idx} className="inline-block overflow-hidden align-bottom">
+        <span key={idx} className="inline-block overflow-hidden align-bottom pb-[0.18em] -mb-[0.18em]">
           <motion.span
             variants={{
               hidden: { opacity: 0, y: '36%' },

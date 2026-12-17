@@ -120,7 +120,7 @@ export function TeamMarqueeShowcase({
                 : 'border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
             }`}
           >
-            All Batches (65)
+            All Batches ({batches.reduce((sum, b) => sum + b.members.length, 0)})
           </button>
           {batches.map((batch) => (
             <button
